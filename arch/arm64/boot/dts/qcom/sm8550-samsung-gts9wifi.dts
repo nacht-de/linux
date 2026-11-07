@@ -356,6 +356,20 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
+		vreg_l12b_1p8: ldo12 {
+			regulator-name = "vreg_l12b_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l14b_3p3: ldo14 {
+			regulator-name = "vreg_l14b_3p3";
+			regulator-min-microvolt = <3304000>;
+			regulator-max-microvolt = <3304000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
 		vreg_l15b_1p8: ldo15 {
 			regulator-name = "vreg_l15b_1p8";
 			regulator-min-microvolt = <1800000>;
@@ -527,6 +541,28 @@
 /* The SM-X710 firmware reserves a slightly larger HW-fence window than MTP. */
 &hwfence_shbuf {
 	reg = <0x0 0xe6440000 0x0 0x2dd000>;
+};
+
+&i2c4 {
+	clock-frequency = <400000>;
+
+	status = "okay";
+
+	touchscreen@49 {
+		compatible = "st,fts1ba90a";
+		reg = <0x49>;
+
+		interrupts-extended = <&tlmm 25 IRQ_TYPE_LEVEL_LOW>;
+
+		pinctrl-0 = <&ts_irq>;
+		pinctrl-names = "default";
+
+		avdd-supply = <&vreg_l14b_3p3>;
+		vdd-supply = <&vreg_l12b_1p8>;
+
+		touchscreen-inverted-x;
+		touchscreen-swapped-x-y;
+	};
 };
 
 &i2c6 {
@@ -996,6 +1032,13 @@
 	tdm0_ws_active: tdm0-ws-active-state {
 		pins = "gpio129";
 		function = "i2s0_ws";
+		drive-strength = <2>;
+		bias-disable;
+	};
+
+	ts_irq: ts-irq-state {
+		pins = "gpio25";
+		function = "gpio";
 		drive-strength = <2>;
 		bias-disable;
 	};
