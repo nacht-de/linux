@@ -363,6 +363,13 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
+		vreg_l13b_3p3: ldo13 {
+			regulator-name = "vreg_l13b_3p3";
+			regulator-min-microvolt = <3304000>;
+			regulator-max-microvolt = <3304000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
 		vreg_l14b_3p3: ldo14 {
 			regulator-name = "vreg_l14b_3p3";
 			regulator-min-microvolt = <3304000>;
@@ -541,6 +548,31 @@
 /* The SM-X710 firmware reserves a slightly larger HW-fence window than MTP. */
 &hwfence_shbuf {
 	reg = <0x0 0xe6440000 0x0 0x2dd000>;
+};
+
+&i2c3 {
+	clock-frequency = <400000>;
+
+	status = "okay";
+
+	digitizer@56 {
+		compatible = "wacom,wez01-gts9";
+		reg = <0x56>;
+
+		interrupts-extended = <&tlmm 154 IRQ_TYPE_LEVEL_LOW>;
+
+		pinctrl-0 = <&pen_irq>, <&pen_flash_mode>;
+		pinctrl-names = "default";
+
+		vdd-supply = <&vreg_l13b_3p3>;
+
+		flash-mode-gpios = <&tlmm 179 GPIO_ACTIVE_HIGH>;
+
+		touchscreen-x-mm = <148>;
+		touchscreen-y-mm = <236>;
+		touchscreen-inverted-x;
+		touchscreen-swapped-x-y;
+	};
 };
 
 &i2c4 {
@@ -1006,6 +1038,20 @@
 		function = "mdp_vsync";
 		drive-strength = <2>;
 		bias-pull-down;
+	};
+
+	pen_flash_mode: pen-flash-mode-state {
+		pins = "gpio179";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	pen_irq: pen-irq-state {
+		pins = "gpio154";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
 	};
 
 	tdm0_clk_active: tdm0-clk-active-state {
