@@ -12633,6 +12633,11 @@ S:	Maintained
 F:	Documentation/devicetree/bindings/usb/hynetek,husb320.yaml
 F:	drivers/usb/typec/husb320.c
 
+HYNIX HI1337 SENSOR DRIVER
+M:	Nizat Mikayilli <nacht@dxdmail.cc>
+S:	Maintained
+F:	Documentation/devicetree/bindings/media/i2c/hynix,hi1337.yaml
+
 HYNIX HI556 SENSOR DRIVER
 M:	Sakari Ailus <sakari.ailus@linux.intel.com>
 L:	linux-media@vger.kernel.org
