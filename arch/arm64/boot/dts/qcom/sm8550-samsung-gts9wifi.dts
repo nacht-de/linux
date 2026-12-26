@@ -25,6 +25,8 @@
 / {
 	model = "Samsung Galaxy Tab S9 Wi-Fi";
 	compatible = "samsung,gts9wifi", "qcom,sm8550";
+	qcom,msm-id = <0x218 0x20000 0x207 0x20000 0x207 0x10000 0x218 0x10000>;
+	qcom,board-id = <0x10008 0x04>;
 	chassis-type = "tablet";
 
 	aliases {
