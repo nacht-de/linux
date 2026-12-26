@@ -3830,6 +3830,15 @@
 				#address-cells = <1>;
 				#size-cells = <0>;
 			};
+
+			cci1_i2c1: i2c-bus@1 {
+				reg = <1>;
+				clock-frequency = <1000000>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				status = "disabled";
+			};
 		};
 
 		cci2: cci@ac17000 {
@@ -4972,6 +4981,38 @@
 				scl-pins {
 					pins = "gpio115";
 					function = "cci_i2c_scl";
+					drive-strength = <2>;
+					bias-pull-down;
+				};
+			};
+
+			cci1_1_default: cci1-1-default-state {
+				sda-pins {
+					pins = "gpio208";
+					function = "aon_cci";
+					drive-strength = <2>;
+					bias-pull-up = <2200>;
+				};
+
+				scl-pins {
+					pins = "gpio209";
+					function = "aon_cci";
+					drive-strength = <2>;
+					bias-pull-up = <2200>;
+				};
+			};
+
+			cci1_1_sleep: cci1-1-sleep-state {
+				sda-pins {
+					pins = "gpio208";
+					function = "aon_cci";
+					drive-strength = <2>;
+					bias-pull-down;
+				};
+
+				scl-pins {
+					pins = "gpio209";
+					function = "aon_cci";
 					drive-strength = <2>;
 					bias-pull-down;
 				};
