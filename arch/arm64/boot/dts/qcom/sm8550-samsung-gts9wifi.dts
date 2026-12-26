@@ -80,6 +80,13 @@
 		};
 	};
 
+	fcam_ldo: regulator-fcam-ldo {
+		compatible = "regulator-fixed";
+		regulator-name = "fcam_ldo";
+		gpio = <&tlmm 17 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+	};
+
 	/* Kept on: the MAX77816 boost has no driver to set it up again. */
 	panel_vci: regulator-panel-vci {
 		compatible = "regulator-fixed";
@@ -371,6 +378,13 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
+		vreg_l11b_1p1: ldo11 {
+			regulator-name = "vreg_l11b_1p1";
+			regulator-min-microvolt = <1104000>;
+			regulator-max-microvolt = <1104000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
 		vreg_l12b_1p8: ldo12 {
 			regulator-name = "vreg_l12b_1p8";
 			regulator-min-microvolt = <1800000>;
@@ -550,6 +564,12 @@
 	};
 };
 
+&cam4_default {
+	mclk-pins {
+		drive-strength = <4>;
+	};
+};
+
 &camss {
 	vdda-phy-supply = <&vreg_l1e_0p88>;
 	vdda-pll-supply = <&vreg_l3e_1p2>;
@@ -562,6 +582,14 @@
 				clock-lanes = <4>;
 				data-lanes = <0 1 2 3>;
 				remote-endpoint = <&rcam_ep>;
+			};
+		};
+
+		port@4 {
+			csiphy4_ep: endpoint {
+				clock-lanes = <4>;
+				data-lanes = <0 1 2 3>;
+				remote-endpoint = <&fcam_ep>;
 			};
 		};
 	};
@@ -605,6 +633,54 @@
 			rcam_ep: endpoint {
 				link-frequencies = /bits/ 64 <704000000>;
 				remote-endpoint = <&csiphy1_ep>;
+			};
+		};
+	};
+};
+
+&cci1 {
+	pinctrl-0 = <&cci1_1_default>;
+	pinctrl-1 = <&cci1_1_sleep>;
+
+	status = "okay";
+};
+
+&cci1_1_default {
+	scl-pins {
+		drive-strength = <4>;
+	};
+
+	sda-pins {
+		drive-strength = <4>;
+	};
+};
+
+&cci1_i2c1 {
+	status = "okay";
+
+	camera@21 {
+		compatible = "hynix,hi1337";
+		reg = <0x21>;
+
+		clocks = <&camcc CAM_CC_MCLK4_CLK>;
+		assigned-clocks = <&camcc CAM_CC_MCLK4_CLK>;
+		assigned-clock-rates = <19200000>;
+
+		reset-gpios = <&tlmm 117 GPIO_ACTIVE_LOW>;
+
+		vdda-supply = <&fcam_ldo>;
+		vddd-supply = <&vreg_l11b_1p1>;
+		vddio-supply = <&vreg_l4b_1p8>;
+
+		pinctrl-0 = <&cam4_default>, <&fcam_reset>;
+		pinctrl-names = "default";
+
+		orientation = <MEDIA_ORIENTATION_FRONT>;
+
+		port {
+			fcam_ep: endpoint {
+				link-frequencies = /bits/ 64 <704000000>;
+				remote-endpoint = <&csiphy4_ep>;
 			};
 		};
 	};
@@ -1107,6 +1183,13 @@
 
 	cs35l45_gpio_default: cs35l45-gpio-default-state {
 		pins = "gpio14", "gpio42";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+
+	fcam_reset: fcam-reset-state {
+		pins = "gpio117";
 		function = "gpio";
 		drive-strength = <2>;
 		bias-disable;
